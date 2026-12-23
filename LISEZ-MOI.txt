@@ -1,10 +1,10 @@
-MAX EN VILLE V6.2 — FOOD EXPERIENCE
+MAX EN VILLE V6.3 — FOOD EXPERIENCE
 Le fichier index.html est autonome. Pour GitHub Pages, remplace l'ancien
 index.html à la racine du dépôt. Ne téléverse pas le ZIP lui-même.
 Pour éditer le site, le dossier source contient tous les fichiers séparés.
 Pour l'héberger, publier le contenu du dossier source à la racine.
 
-V6.2 : les 25 Shorts publics recensés le 20 décembre 2026 et leurs 25 lieux
+V6.3 : les 25 Shorts publics recensés le 20 décembre 2026 et leurs 25 lieux
 associés sont conservés avec leurs vignettes, adresses, sources, vidéos et
 itinéraires. Les 7 enseignes du centre commercial partagent un repère.
 Les contenus et paramètres ajoutés localement restent dans le navigateur.
@@ -19,8 +19,9 @@ reste disponible. Les deux modes ont des commandes et des états distincts.
 Le plan intégré inclut aussi des repères géographiques à faible zoom.
 Le bouton Itinéraire permet de choisir un restaurant et de calculer en France
 un trajet voiture ou piéton via l’IGN. Distance et durée sont des estimations
-hors trafic temps réel. Le tracé se superpose à la carte ; Google Maps est
-accessible même sans calcul. La position n’est transmise au calculateur IGN
+hors trafic temps réel. Le tracé se superpose à la carte ; Google Maps,
+Plans (Apple) et Waze (voiture) sont accessibles depuis les boutons Y aller,
+le calculateur et le résultat de trajet, même sans géolocalisation sur ce site. La position n’est transmise au calculateur IGN
 que sur demande explicite de calcul. Le service peut être indisponible.
 Animations : survols et micro-interactions, navigation et progression de
 défilement, carrousel de vidéos, effets de sélection de la carte.

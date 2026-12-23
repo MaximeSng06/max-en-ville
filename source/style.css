@@ -274,3 +274,36 @@ html.reduce-motion *,html.reduce-motion *::before,html.reduce-motion *::after{sc
  .route-summary-content p{font-size:10px}
  .route-summary-actions{width:100%;justify-content:flex-end;margin-top:0}
 }
+
+/* V6.3 — Choose the navigation app; all links are explicit, not automatic. */
+.route-nav-choices{display:grid;gap:8px;margin-top:3px}
+.route-nav-choices[hidden]{display:none}
+.route-nav-title{font-size:13px;font-weight:800;color:#25414d}
+.route-nav-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.route-nav-app{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;min-height:84px;position:relative;padding:11px 6px;border:1px solid #d5c3a9;border-radius:10px;background:#fff9ed;color:#173b4b;text-decoration:none;text-align:center;transition:background .18s,border-color .18s,transform .18s}
+.route-nav-app strong{font-size:12px;line-height:1.2}
+.route-app-icon{width:29px;height:29px;display:grid;place-items:center;border-radius:8px;flex-shrink:0}
+.route-app-icon svg{width:19px;height:19px}
+.google-app-icon{color:#26784a;background:#dcefe1}
+.apple-app-icon{color:#256aac;background:#e1edf9}
+.waze-app-icon{color:#246b8e;background:#d7f0f9}
+.route-app-external{position:absolute;top:8px;right:8px;width:13px;height:13px;color:#516c75}
+.route-nav-app:hover:not([aria-disabled="true"]){background:#f3f5ed;border-color:#94b3b9;transform:translateY(-2px)}
+.nav-provider-link[aria-disabled="true"]{opacity:.42;cursor:not-allowed;pointer-events:none}
+.nav-provider-link[hidden]{display:none!important}
+.route-nav-note{font-size:11px;color:#6b6258;margin-top:0;line-height:1.4}
+.route-nav-note[hidden]{display:none}
+.route-summary{flex-wrap:wrap;gap:7px}
+.route-summary-content{flex:1 1 calc(100% - 44px)}
+.route-summary-actions{width:100%;justify-content:flex-start;gap:6px;margin-top:1px}
+.route-summary-actions .text-btn{margin-left:auto}
+.leaflet-spot-actions{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}
+.leaflet-spot-actions .leaflet-detail{margin:0}
+@media(max-width:600px){
+ .route-nav-app{min-height:75px;padding:8px 4px;gap:4px}
+ .route-nav-app strong{font-size:11px}
+ .route-app-icon{width:27px;height:27px}
+ .route-app-external{width:11px;height:11px;top:6px;right:6px}
+ .route-summary-actions .btn{font-size:10px;padding:5px 7px}
+}
+@media(max-width:340px){.route-nav-grid{grid-template-columns:1fr}.route-nav-app{flex-direction:row;justify-content:flex-start;min-height:43px;padding:7px 10px;gap:8px}.route-app-external{top:50%;right:10px;transform:translateY(-50%)}}

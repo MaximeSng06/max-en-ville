@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#09212F"><meta name="description" content="Max en Ville Food Spots. Découvre les Shorts de Max, retrouve les adresses gourmandes et explore la ville sur une carte interactive.">
-<title>Max en Ville — V6.2 · Food Experience</title>
+<title>Max en Ville — V6.3 · Food Experience</title>
 <link rel="icon" href="assets/channel-avatar.jpg" type="image/jpeg">
 <link rel="stylesheet" href="assets/leaflet.css">
 <link rel="stylesheet" href="style.css">
@@ -91,7 +91,7 @@
   <div class="route-summary" id="route-summary" hidden>
     <div class="route-summary-icon"><svg aria-hidden="true"><use href="#i-route"/></svg></div>
     <div class="route-summary-content"><strong id="route-summary-title"></strong><p id="route-summary-metrics" role="status"></p></div>
-    <div class="route-summary-actions"><a class="btn outline" id="route-summary-google" target="_blank" rel="noopener">Google Maps</a><button type="button" class="text-btn" id="clear-route">Effacer</button></div>
+    <div class="route-summary-actions" aria-label="Applications de navigation"><a class="btn outline nav-provider-link" id="route-summary-google" target="_blank" rel="noopener">Google Maps</a><a class="btn outline nav-provider-link" id="route-summary-apple" target="_blank" rel="noopener">Plans</a><a class="btn outline nav-provider-link" id="route-summary-waze" target="_blank" rel="noopener" title="Waze : trajet en voiture">Waze</a><button type="button" class="text-btn" id="clear-route">Effacer</button></div>
   </div>
       <div class="map-bottom"><span id="map-status" role="status">Côte d’Azur · Carte à explorer</span><button class="map-control" id="map-list-toggle"><svg><use href="#i-list"/></svg> Liste</button></div>
     </div>
@@ -129,7 +129,7 @@
   </div>
 </div></section>
 </main>
-<footer><div class="shell footer-inner"><a class="brand" href="#accueil"><img class="brand-avatar" src="assets/channel-avatar.jpg" alt=""><span class="brand-word">MAX EN VILLE<span>FOOD SPOTS</span></span></a><p>Regarde. Explore. Régale-toi. · Version 6.2</p><div class="footer-links"><a href="#explorer">Carte</a><a href="#videos">Vidéos</a><button id="open-settings"><svg><use href="#i-settings"/></svg> Configuration</button><button id="motion-toggle" type="button" aria-pressed="false">Animations : auto</button><button id="open-privacy">Confidentialité</button></div></div></footer>
+<footer><div class="shell footer-inner"><a class="brand" href="#accueil"><img class="brand-avatar" src="assets/channel-avatar.jpg" alt=""><span class="brand-word">MAX EN VILLE<span>FOOD SPOTS</span></span></a><p>Regarde. Explore. Régale-toi. · Version 6.3</p><div class="footer-links"><a href="#explorer">Carte</a><a href="#videos">Vidéos</a><button id="open-settings"><svg><use href="#i-settings"/></svg> Configuration</button><button id="motion-toggle" type="button" aria-pressed="false">Animations : auto</button><button id="open-privacy">Confidentialité</button></div></div></footer>
 <nav class="mobile-nav" aria-label="Navigation mobile"><a class="active" href="#accueil"><svg><use href="#i-home"/></svg>Accueil</a><a href="#explorer"><svg><use href="#i-map"/></svg>Carte</a><a href="#videos"><svg><use href="#i-play"/></svg>Vidéos</a><button id="mobile-favorites"><svg><use href="#i-heart"/></svg>Favoris</button><a href="#boutique"><svg><use href="#i-bag"/></svg>Boutique</a></nav>
 <dialog id="route-dialog" class="dialog route-dialog" aria-labelledby="route-dialog-title"><div class="dialog-head"><h2 id="route-dialog-title">Calculer un itinéraire</h2><button class="icon-btn close-dialog" aria-label="Fermer"><svg><use href="#i-close"/></svg></button></div>
   <div class="dialog-body route-form">
@@ -138,7 +138,15 @@
     <label for="route-travel">Mode de déplacement</label><select id="route-travel"><option value="car">En voiture</option><option value="pedestrian">À pied</option></select>
     <p class="route-privacy">Le calcul sur la carte utilise le réseau routier de l’IGN en France. Tes coordonnées de départ et d’arrivée sont transmises à ce service uniquement lorsque tu lances le calcul. La durée est une estimation, hors trafic en temps réel.</p>
     <button class="btn primary wide" id="route-calculate" type="button" disabled><svg aria-hidden="true"><use href="#i-route"/></svg> Afficher le trajet</button>
-    <a class="btn outline wide" id="route-google" href="https://www.google.com/maps" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-external"/></svg> Ouvrir dans Google Maps</a>
+    <div class="route-nav-choices" id="route-nav-choices" aria-label="Choisir une application de navigation">
+      <p class="route-nav-title">Ou ouvrir dans une application</p>
+      <div class="route-nav-grid">
+        <a class="route-nav-app nav-provider-link" id="route-google" target="_blank" rel="noopener" aria-label="Ouvrir dans Google Maps"><span class="route-app-icon google-app-icon"><svg aria-hidden="true"><use href="#i-pin"/></svg></span><strong>Google Maps</strong><svg class="route-app-external" aria-hidden="true"><use href="#i-external"/></svg></a>
+        <a class="route-nav-app nav-provider-link" id="route-apple" target="_blank" rel="noopener" aria-label="Ouvrir dans Plans d’Apple"><span class="route-app-icon apple-app-icon"><svg aria-hidden="true"><use href="#i-map"/></svg></span><strong>Plans (Apple)</strong><svg class="route-app-external" aria-hidden="true"><use href="#i-external"/></svg></a>
+        <a class="route-nav-app nav-provider-link" id="route-waze" target="_blank" rel="noopener" aria-label="Ouvrir dans Waze"><span class="route-app-icon waze-app-icon"><svg aria-hidden="true"><use href="#i-route"/></svg></span><strong>Waze</strong><svg class="route-app-external" aria-hidden="true"><use href="#i-external"/></svg></a>
+      </div>
+      <p class="route-nav-note" id="route-nav-note" hidden>Waze est disponible uniquement pour les trajets en voiture.</p>
+    </div>
     <p class="form-note" id="route-state" role="status"></p>
   </div>
 </dialog>

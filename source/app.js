@@ -88,11 +88,11 @@ function spotVideoThumb(s,variant="thumb"){
  const platform=v.instagram?"Instagram":"YouTube",label="Regarder "+s.name+" sur "+platform;
  return '<button type="button" class="spot-video-media spot-video-'+variant+'" data-play="'+esc(v.id)+'" aria-label="'+esc(label)+'" title="'+esc(label)+'">'+(img?'<img loading="lazy" src="'+esc(img)+'" alt="">':'<span class="spot-video-empty" aria-hidden="true">'+icon(v.instagram?"instagram":"youtube")+'</span>')+'<span class="spot-video-play" aria-hidden="true">'+icon("play")+'</span>'+(variant==="detail"?'<span class="spot-video-caption">'+esc(v.instagram?"Voir le Reel":"Voir la vidéo")+'</span>':'')+'</button>';
 }
-function spotCard(s){const v=videosForSpot(s)[0],d=distance(s),active=favorites.has(spotKey(s.id));return '<article class="spot-card '+(s.id===selectedId?"active":"")+'" data-spot-card="'+esc(s.id)+'"><div class="spot-card-top">'+spotVideoThumb(s,"thumb")+'<div style="flex:1;min-width:0"><button class="spot-name" data-select-spot="'+esc(s.id)+'">'+esc(s.name)+'</button><p>'+esc(s.cuisine||"Spot")+(s.city?" · "+esc(s.city):"")+'</p><p>'+esc(s.address)+'</p>'+(d!==null?'<p>'+d.toFixed(1).replace(".",",")+' km à vol d’oiseau</p>':'')+'</div><button class="small-heart '+(active?"active":"")+'" data-fav="'+esc(spotKey(s.id))+'" aria-pressed="'+active+'" aria-label="'+(active?"Retirer des":"Ajouter aux")+' favoris">'+icon("heart")+'</button></div><div class="spot-card-actions"><button class="tiny-btn" data-detail-spot="'+esc(s.id)+'">Voir le spot</button><a class="tiny-btn" href="'+esc(routeUrl(s))+'" target="_blank" rel="noopener">Y aller</a></div></article>'}
+function spotCard(s){const v=videosForSpot(s)[0],d=distance(s),active=favorites.has(spotKey(s.id));return '<article class="spot-card '+(s.id===selectedId?"active":"")+'" data-spot-card="'+esc(s.id)+'"><div class="spot-card-top">'+spotVideoThumb(s,"thumb")+'<div style="flex:1;min-width:0"><button class="spot-name" data-select-spot="'+esc(s.id)+'">'+esc(s.name)+'</button><p>'+esc(s.cuisine||"Spot")+(s.city?" · "+esc(s.city):"")+'</p><p>'+esc(s.address)+'</p>'+(d!==null?'<p>'+d.toFixed(1).replace(".",",")+' km à vol d’oiseau</p>':'')+'</div><button class="small-heart '+(active?"active":"")+'" data-fav="'+esc(spotKey(s.id))+'" aria-pressed="'+active+'" aria-label="'+(active?"Retirer des":"Ajouter aux")+' favoris">'+icon("heart")+'</button></div><div class="spot-card-actions"><button class="tiny-btn" data-detail-spot="'+esc(s.id)+'">Voir le spot</button><button type="button" class="tiny-btn" data-route-spot="'+esc(s.id)+'">Y aller</button></div></article>'}
 function routeUrl(s){return "https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(s.name+", "+s.address)}
 function renderSpots(fit=false){const all=allSpots(),result=filteredSpots();$("#spot-count").textContent=result.length+" spot"+(result.length!==1?"s":"");$("#catalog-label").textContent=all.length?"Adresses recensées":"Catalogue à compléter";$("#clear-spot-search").hidden=!$("#spot-search").value;$("#spot-all").classList.toggle("active",spotFilter==="all");$("#spot-favorites").classList.toggle("active",spotFilter==="favorites");$("#spot-results").innerHTML=result.length?result.map(spotCard).join(""):empty(all.length?"Pas de spot ici":"Les adresses arrivent bientôt",all.length?"Modifie tes filtres ou ta recherche.":"Ajoute une adresse confirmée pour la voir sur la carte.");renderMarkers(result);if(routeDestinationId&&!result.some(s=>s.id===routeDestinationId))clearRoute();updateLocationInfo(result);if(fit)fitMarkers(result);if(map&&!map._loaded)map.invalidateSize()}
 function markerIcon(active,count=1){return L.divIcon({className:"custom-pin",html:'<div class="map-marker '+(active?"active":"")+'"><span>'+(count>1?count:"●")+'</span></div>',iconSize:[35,35],iconAnchor:[17,33],popupAnchor:[0,-29]})}
-function bindPopupVideos(el){el?.querySelectorAll("[data-play]").forEach(b=>b.onclick=e=>{e.stopPropagation();openVideo(b.dataset.play)})}
+function bindPopupVideos(el){el?.querySelectorAll("[data-play]").forEach(b=>b.onclick=e=>{e.stopPropagation();openVideo(b.dataset.play)});el?.querySelectorAll("[data-route-spot]").forEach(b=>b.onclick=e=>{e.stopPropagation();openRoutePlanner(b.dataset.routeSpot)})}
 function renderMarkers(spots){if(!map||!markers)return;
  markers.clearLayers();markerById={};const groups=new Map();
  spots.forEach(s=>{if(!Number.isFinite(s.lat)||!Number.isFinite(s.lng))return;const key=s.lat.toFixed(5)+","+s.lng.toFixed(5);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(s)});
@@ -103,7 +103,7 @@ function renderMarkers(spots){if(!map||!markers)return;
   m.bindPopup('<strong class="shared-popup-heading">'+esc(heading)+'</strong><span class="shared-popup-sub">'+group.length+' spots au même emplacement cartographique.</span><div class="map-popup-list">'+group.map(x=>'<div class="map-popup-row">'+spotVideoThumb(x,"mini")+'<button type="button" class="map-popup-spot-name" data-map-popup="'+esc(x.id)+'">'+esc(x.name)+' <span>Voir</span></button></div>').join("")+'</div>',{maxWidth:270});
   m.on("popupopen",e=>{const el=e.popup.getElement();el?.querySelectorAll("[data-map-popup]").forEach(b=>b.onclick=ev=>{ev.stopPropagation();openSpotDetail(b.dataset.mapPopup)});bindPopupVideos(el)});
  }else{
- m.bindPopup(spotVideoThumb(s,"popup")+'<strong>'+esc(s.name)+'</strong><br>'+esc(s.cuisine||"")+'<br>'+esc(s.address)+'<br><button class="tiny-btn leaflet-detail" data-detail-spot="'+esc(s.id)+'">Voir le spot</button>',{maxWidth:245});
+ m.bindPopup(spotVideoThumb(s,"popup")+'<strong>'+esc(s.name)+'</strong><br>'+esc(s.cuisine||"")+'<br>'+esc(s.address)+'<br><div class="leaflet-spot-actions"><button class="tiny-btn leaflet-detail" data-detail-spot="'+esc(s.id)+'">Voir le spot</button><button type="button" class="tiny-btn leaflet-detail" data-route-spot="'+esc(s.id)+'">Y aller</button></div>',{maxWidth:245});
  m.on("click",()=>selectSpot(s.id,false,false));
  m.on("popupopen",ev=>{const el=ev.popup.getElement(),b=el?.querySelector("[data-detail-spot]");if(b)b.onclick=e=>{e.stopPropagation();openSpotDetail(s.id)};bindPopupVideos(el)})}
  });$("#map-status").textContent=spots.length?spots.length+" adresse"+(spots.length===1?"":"s")+" · "+groups.size+" points de carte":position?"Ta position · aucun résultat":"Carte à explorer"}
@@ -178,6 +178,27 @@ function routeMapsUrl(s,profile="car"){
  const q=new URLSearchParams({api:"1",destination:s.lat+","+s.lng,travelmode:profile==="pedestrian"?"walking":"driving"});
  return "https://www.google.com/maps/dir/?"+q.toString()
 }
+function routeAppleUrl(s,profile="car"){
+ const q=new URLSearchParams({destination:s.lat+","+s.lng,mode:profile==="pedestrian"?"walking":"driving"});
+ return "https://maps.apple.com/directions?"+q.toString()
+}
+function routeWazeUrl(s){
+ const q=new URLSearchParams({ll:s.lat+","+s.lng,navigate:"yes",utm_source:"max-en-ville"});
+ return "https://waze.com/ul?"+q.toString()
+}
+function updateNavigationLinks(prefix,s,profile){
+ const driving=profile!=="pedestrian",links=[
+  ["google",s?routeMapsUrl(s,profile):""],
+  ["apple",s?routeAppleUrl(s,profile):""],
+  ["waze",s&&driving?routeWazeUrl(s):""]
+ ];
+ for(const [name,url] of links){
+  const a=$("#"+prefix+"-"+name);a.hidden=!s;
+  if(url){a.href=url;a.removeAttribute("aria-disabled");a.removeAttribute("tabindex")}
+  else{a.removeAttribute("href");a.setAttribute("aria-disabled","true");a.setAttribute("tabindex","-1")}
+  if(name==="waze"){a.title=driving?"Ouvrir dans Waze":"Waze : voiture uniquement";a.setAttribute("aria-label",driving?"Ouvrir dans Waze":"Waze est disponible uniquement en voiture")}
+ }
+}
 function clearRoute(){
  routeRequestId++;routeAbort?.abort();routeAbort=null;routeBusy=false;
  if(routeLine&&map)map.removeLayer(routeLine);if(routeOutline&&map)map.removeLayer(routeOutline);
@@ -185,22 +206,25 @@ function clearRoute(){
  if($("#route-dialog").open)refreshRouteControls()
 }
 function refreshRouteControls(){
- const s=spotById($("#route-destination").value),profile=$("#route-travel").value||"car",a=$("#route-google");
+ const s=spotById($("#route-destination").value),profile=$("#route-travel").value||"car";
  $("#route-origin").textContent=position?"Ma position actuelle":"Position non renseignée";
  $("#route-locate").textContent=position?"Actualiser":"Ma position";
  $("#route-locate").disabled=locating||routeBusy;
  $("#route-calculate").disabled=!map||!s||!position||routeBusy;
  $("#route-destination").disabled=routeBusy;
  $("#route-travel").disabled=routeBusy;
- a.hidden=!s;if(s)a.href=routeMapsUrl(s,profile);
+ $("#route-nav-choices").hidden=!s;updateNavigationLinks("route",s,profile);$("#route-nav-note").hidden=!s||profile!=="pedestrian";
  if(!routeBusy)$("#route-calculate").innerHTML=icon("route")+" Afficher le trajet";
 }
-function openRoutePlanner(){
- const list=filteredSpots(),sel=$("#route-destination");
+function openRoutePlanner(preferredId){
+ const explicit=typeof preferredId==="string"?spotById(preferredId):null;
+ if($("#side-dialog").open)$("#side-dialog").close();
+ const list=filteredSpots().slice(),sel=$("#route-destination");
+ if(explicit&&!list.some(s=>s.id===explicit.id))list.unshift(explicit);
  sel.innerHTML=list.length?list.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.name+" · "+s.city)+'</option>').join(""):'<option value="">Aucun restaurant correspondant</option>';
- const preferred=list.find(s=>s.id===selectedId)||list.find(s=>s.id===routeDestinationId)||list[0];
+ const preferred=explicit||list.find(s=>s.id===selectedId)||list.find(s=>s.id===routeDestinationId)||list[0];
  sel.value=preferred?preferred.id:"";
- $("#route-state").textContent=list.length?(position?"Choisis le restaurant et le mode de déplacement.":"Autorise ta position pour tracer le trajet ici, ou ouvre Google Maps."):"Modifie les filtres pour choisir un restaurant.";
+ $("#route-state").textContent=list.length?(position?"Choisis le restaurant et le mode de déplacement.":"Autorise ta position pour tracer le trajet ici. Les applications de navigation restent accessibles sans géolocalisation sur ce site."):"Modifie les filtres pour choisir un restaurant.";
  refreshRouteControls();dialogOpen($("#route-dialog"))
 }
 function routeRequestUrl(origin,s,profile){
@@ -236,9 +260,9 @@ async function calculateRoute(){
   routeDestinationId=s.id;selectSpot(s.id,false,false);
   $("#route-summary-title").textContent=(profile==="pedestrian"?"À pied":"En voiture")+" · "+s.name;
   $("#route-summary-metrics").textContent=metrics+" (estimation IGN, hors trafic en temps réel)";
-  $("#route-summary-google").href=routeMapsUrl(s,profile);$("#route-summary").hidden=false;
+  updateNavigationLinks("route-summary",s,profile);$("#route-summary").hidden=false;
   $("#route-dialog").close();map.fitBounds(routeLine.getBounds(),{paddingTopLeft:[32,85],paddingBottomRight:[32,115],maxZoom:16,animate:motionAllowed()});toast("Itinéraire affiché sur la carte.")
- }catch(e){if(id===routeRequestId){if(routeLine)map.removeLayer(routeLine);if(routeOutline)map.removeLayer(routeOutline);routeLine=null;routeOutline=null;routeDestinationId=null;$("#route-summary").hidden=true;$("#route-state").textContent="Le calcul de l’itinéraire est indisponible ou le trajet est hors couverture. Utilise le bouton Google Maps.";toast("Itinéraire indisponible : Google Maps reste accessible.")}}
+ }catch(e){if(id===routeRequestId){if(routeLine)map.removeLayer(routeLine);if(routeOutline)map.removeLayer(routeOutline);routeLine=null;routeOutline=null;routeDestinationId=null;$("#route-summary").hidden=true;$("#route-state").textContent="Le calcul de l’itinéraire est indisponible ou le trajet est hors couverture. Ouvre le trajet dans Google Maps, Plans ou Waze (voiture).";toast("Itinéraire indisponible : les applications de navigation restent accessibles.")}}
  finally{clearTimeout(timeout);if(id===routeRequestId){routeBusy=false;routeAbort=null;refreshRouteControls()}}
 }
 function updateLocationInfo(spots=filteredSpots()){
@@ -283,7 +307,7 @@ function locate(){
   if(map&&userLayer){userLayer.clearLayers();L.circleMarker([position.lat,position.lng],{radius:8,color:"#fff",weight:3,fillColor:"#1768e2",fillOpacity:1}).addTo(userLayer).bindPopup("Ta position")}
   renderSpots(false);fitPositionAndSpots();toast("Position trouvée. Spots triés par proximité.");
  },err=>{
-  done();renderSpots(false);if($("#route-dialog").open)$("#route-state").textContent="Position indisponible. Tu peux utiliser Google Maps.";
+  done();renderSpots(false);if($("#route-dialog").open)$("#route-state").textContent="Position indisponible. Tu peux choisir une application de navigation.";
   toast(err.code===1?"Localisation refusée. Tu peux rechercher une ville.":"Impossible de trouver ta position. Essaie une ville.");
  },{enableHighAccuracy:false,timeout:12000,maximumAge:60000})
 }
@@ -309,7 +333,7 @@ function openVideo(id){
   $("#player-body").innerHTML='<div class="player-preview">'+(thumb?'<img src="'+esc(thumb)+'" alt="">':'')+'<div class="player-preview-inner"><a class="btn primary" href="'+esc(url)+'" target="_blank" rel="noopener">'+icon(v.instagram?"instagram":"youtube")+" Voir sur "+platform+'</a><p>Ouverture de la vidéo sur '+platform+'.</p></div></div>';
  }
 }
-function openSpotDetail(id){const s=spotById(id);if(!s)return;$("#video-dialog").open&&$("#video-dialog").close();closeExpanded();const vids=videosForSpot(s),d=distance(s),v=vids[0],local=s.local;side(s.name,spotVideoThumb(s,"detail")+'<div class="detail-chips"><span>'+esc(s.cuisine||"Food spot")+'</span><span>'+esc(s.city||"")+'</span></div><p><strong>Adresse</strong><br>'+esc(s.address)+'</p>'+(d!==null?'<p>'+d.toFixed(1).replace(".",",")+' km à vol d’oiseau</p>':'')+'<div class="choice-row"><a href="'+esc(routeUrl(s))+'" target="_blank" rel="noopener" class="btn primary">'+icon("pin")+' Y aller</a><button class="btn outline" data-fav="'+esc(spotKey(s.id))+'">'+icon("heart")+(favorites.has(spotKey(s.id))?" Enregistré":" Favori")+'</button><button class="btn outline" data-share-spot="'+esc(s.id)+'">'+icon("share")+' Partager</button></div><div class="setting-block"><h3>Vu dans les vidéos de Max</h3>'+(vids.length?vids.map(v=>'<button class="list-row list-video-button" data-play="'+esc(v.id)+'"><span class="list-content"><strong>'+esc(v.title)+'</strong><small>Lire la vidéo</small></span>'+icon("play")+'</button>').join(""):'<p>Vidéo associée à renseigner.</p>')+'</div><p class="form-note">'+(local?'Adresse ajoutée sur cet appareil.':"Adresse recensée à partir de la chaîne et de sources publiques. Vérifie les informations avant ton déplacement.")+'</p>'+(s.mapPrecision?'<p class="form-note">'+esc(s.mapPrecision)+'</p>':'')+(s.evidence?'<p class="form-note">'+esc(s.evidence)+'</p>':'')+(s.source?'<a class="source-link" href="'+esc(safeUrl(s.source))+'" target="_blank" rel="noopener">Source de l’adresse</a>':'')+(local?'<div style="margin-top:15px"><button class="btn outline" data-remove-spot="'+esc(s.id)+'">Supprimer cette adresse locale</button></div>':''))}
+function openSpotDetail(id){const s=spotById(id);if(!s)return;$("#video-dialog").open&&$("#video-dialog").close();closeExpanded();const vids=videosForSpot(s),d=distance(s),v=vids[0],local=s.local;side(s.name,spotVideoThumb(s,"detail")+'<div class="detail-chips"><span>'+esc(s.cuisine||"Food spot")+'</span><span>'+esc(s.city||"")+'</span></div><p><strong>Adresse</strong><br>'+esc(s.address)+'</p>'+(d!==null?'<p>'+d.toFixed(1).replace(".",",")+' km à vol d’oiseau</p>':'')+'<div class="choice-row"><button type="button" class="btn primary" data-route-spot="'+esc(s.id)+'">'+icon("route")+' Y aller</button><button class="btn outline" data-fav="'+esc(spotKey(s.id))+'">'+icon("heart")+(favorites.has(spotKey(s.id))?" Enregistré":" Favori")+'</button><button class="btn outline" data-share-spot="'+esc(s.id)+'">'+icon("share")+' Partager</button></div><div class="setting-block"><h3>Vu dans les vidéos de Max</h3>'+(vids.length?vids.map(v=>'<button class="list-row list-video-button" data-play="'+esc(v.id)+'"><span class="list-content"><strong>'+esc(v.title)+'</strong><small>Lire la vidéo</small></span>'+icon("play")+'</button>').join(""):'<p>Vidéo associée à renseigner.</p>')+'</div><p class="form-note">'+(local?'Adresse ajoutée sur cet appareil.':"Adresse recensée à partir de la chaîne et de sources publiques. Vérifie les informations avant ton déplacement.")+'</p>'+(s.mapPrecision?'<p class="form-note">'+esc(s.mapPrecision)+'</p>':'')+(s.evidence?'<p class="form-note">'+esc(s.evidence)+'</p>':'')+(s.source?'<a class="source-link" href="'+esc(safeUrl(s.source))+'" target="_blank" rel="noopener">Source de l’adresse</a>':'')+(local?'<div style="margin-top:15px"><button class="btn outline" data-remove-spot="'+esc(s.id)+'">Supprimer cette adresse locale</button></div>':''))}
 function openVideoSpot(id){const v=videoById(id),spots=v?spotsForVideo(v):[];if(!spots.length){toast("Adresse exacte à confirmer.");return}if($("#video-dialog").open)$("#video-dialog").close();if($("#side-dialog").open)$("#side-dialog").close();$("#spot-search").value="";$("#cuisine").value="";$("#city-filter").value="";$("#radius-filter").value="";spotFilter="all";renderSpots(false);location.hash="explorer";selectSpot(spots[0].id,true)}
 function renderFavoritePanel(){let ss=allSpots().filter(s=>favorites.has(spotKey(s.id))),vs=allVideos().filter(v=>favorites.has(videoKey(v.id)));$("#side-body").innerHTML=ss.length||vs.length?'<h3>Spots enregistrés</h3>'+(ss.length?ss.map(s=>'<div class="list-row"><div class="list-content"><strong>'+esc(s.name)+'</strong><small>'+esc(s.address)+'</small><br><button class="list-open" data-detail-spot="'+esc(s.id)+'">Voir le spot</button></div><button class="remove" data-fav="'+esc(spotKey(s.id))+'">Retirer</button></div>').join(""):'<p>Aucun spot enregistré.</p>')+'<h3 style="margin-top:22px">Vidéos enregistrées</h3>'+(vs.length?vs.map(v=>'<div class="list-row">'+(!v.instagram?'<img src="'+esc(asset("assets/"+v.id+".jpg"))+'" alt="">':'')+'<div class="list-content"><strong>'+esc(v.title)+'</strong><button class="list-open" data-play="'+esc(v.id)+'">Regarder</button></div><button class="remove" data-fav="'+esc(videoKey(v.id))+'">Retirer</button></div>').join(""):'<p>Aucune vidéo enregistrée.</p>'):'<div class="empty-state"><span class="empty-icon">'+icon("heart")+'</span><h3>Ta liste est vide</h3><p>Enregistre les spots et vidéos que tu veux retrouver.</p></div>'}
 function openFavorites(){side("Mes favoris","");renderFavoritePanel()}
@@ -344,7 +368,7 @@ function applyConfig(){const ig=safeUrl(config.instagram||officialInstagram,["in
 function privacy(){side("Confidentialité",'<p>Les favoris, le panier et les paramètres sont conservés dans le stockage local de ton navigateur. Aucune commande réelle n’est effectuée.</p><p>La position n’est demandée qu’après avoir appuyé sur « Autour de moi » ou « Ma position ». Elle sert à centrer la carte et à calculer la distance à vol d’oiseau ; elle n’est pas enregistrée.</p><p>Le plan principal est intégré au site. La carte détaillée charge des tuiles OpenStreetMap ou IGN uniquement si tu l’actives. Le calcul d’itinéraire transmet les coordonnées de départ et d’arrivée à l’IGN uniquement après demande de calcul ; ces coordonnées ne sont pas enregistrées par ce site. Le lecteur YouTube ne se charge qu’après avoir cliqué sur une photo ou un bouton de lecture vidéo. Les liens externes ouvrent leur service respectif.</p><p>Les mentions légales et les informations commerciales restent à compléter avant mise en vente.</p>')}
 document.addEventListener("click",e=>{let b=e.target.closest("button,a[data-action]");if(!b)return;const d=b.dataset;
  if(d.fav){toggleFavorite(d.fav);if($("#side-dialog").open&&$("#side-title").textContent!=="Mes favoris"&&d.fav.startsWith("spot:")&&$("#side-title").textContent===spotById(d.fav.slice(5))?.name)openSpotDetail(d.fav.slice(5));return}
- if(d.play){openVideo(d.play);return}if(d.selectSpot){selectSpot(d.selectSpot);return}if(d.detailSpot){openSpotDetail(d.detailSpot);return}if(d.videoSpot){openVideoSpot(d.videoSpot);return}if(d.shareVideo){let v=videoById(d.shareVideo);if(v)share(v.url,v.title);return}
+ if(d.routeSpot){openRoutePlanner(d.routeSpot);return}if(d.play){openVideo(d.play);return}if(d.selectSpot){selectSpot(d.selectSpot);return}if(d.detailSpot){openSpotDetail(d.detailSpot);return}if(d.videoSpot){openVideoSpot(d.videoSpot);return}if(d.shareVideo){let v=videoById(d.shareVideo);if(v)share(v.url,v.title);return}
  if(d.mapPopup){openSpotDetail(d.mapPopup);return}if(d.shareSpot){let s=spotById(d.shareSpot);if(s){const url=s.local?routeUrl(s):location.origin+location.pathname+"#spot="+encodeURIComponent(s.id);share(url,s.name)}return}
  if(d.removeSpot){localSpots=localSpots.filter(s=>s.id!==d.removeSpot);save("spots",localSpots);favorites.delete(spotKey(d.removeSpot));save("favorites",Array.from(favorites));$("#side-dialog").close();refreshFilters();renderSpots(true);updateCounts();toast("Adresse locale supprimée");return}
  if(d.decCart){updateCart(d.decCart,-1);return}if(d.addCart){updateCart(d.addCart,1);return}
