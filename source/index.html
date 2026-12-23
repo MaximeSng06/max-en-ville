@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#09212F"><meta name="description" content="Max en Ville Food Spots. Découvre les Shorts de Max, retrouve les adresses gourmandes et explore la ville sur une carte interactive.">
+<title>Max en Ville — V6.2 · Food Experience</title>
+<link rel="icon" href="assets/channel-avatar.jpg" type="image/jpeg">
+<link rel="stylesheet" href="assets/leaflet.css">
+<link rel="stylesheet" href="style.css">
+<script src="assets/leaflet.js" defer></script>
+<script src="data.js" defer></script>
+<script src="map-data.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4 4"/></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 5.7a5.2 5.2 0 0 0-7.4 0L12 7l-1.4-1.3a5.2 5.2 0 0 0-7.4 7.4L12 22l8.8-8.9a5.2 5.2 0 0 0 0-7.4Z"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="m9 5 12 7-12 7z"/></symbol>
+<symbol id="i-youtube" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="m10 9 5 3-5 3z"/></symbol>
+<symbol id="i-instagram" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></symbol>
+<symbol id="i-bag" viewBox="0 0 24 24"><path d="M4 8h16l1 13H3L4 8Z"/><path d="M8 9V6a4 4 0 0 1 8 0v3"/></symbol>
+<symbol id="i-map" viewBox="0 0 24 24"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15"/></symbol>
+<symbol id="i-crosshair" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v11h-7v-7h-4v7H3z"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+<symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/></symbol>
+<symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.5" fill="currentColor"/><circle cx="16" cy="17" r="2.5" fill="currentColor"/></symbol>
+<symbol id="i-shirt" viewBox="0 0 24 24"><path d="m8 3-6 4 3 5 3-2v11h8V10l3 2 3-5-6-4a4 4 0 0 1-8 0Z"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M8 5h13M8 12h13M8 19h13M3 5h.01M3 12h.01M3 19h.01"/></symbol>
+<symbol id="i-expand" viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></symbol>
+<symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+<symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+<symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2"/><circle cx="18" cy="19" r="2"/><path d="M8 5h8a4 4 0 0 1 0 8H8a3 3 0 0 0 0 6h8"/></symbol>
+<symbol id="i-external" viewBox="0 0 24 24"><path d="M14 3h7v7m0-7L10 14m11-1v7H4V3h7"/></symbol>
+</svg>
+<header class="topbar">
+  <div class="shell nav-inner">
+    <a class="brand" href="#accueil" aria-label="Max en Ville, accueil"><img class="brand-avatar" src="assets/channel-avatar.jpg" alt=""><span class="brand-word">MAX EN VILLE<span>FOOD SPOTS</span></span></a>
+    <nav class="desktop-nav" aria-label="Navigation principale"><a href="#accueil" class="active">Accueil</a><a href="#explorer">Explorer</a><a href="#videos">Vidéos</a><a href="#boutique">Boutique</a></nav>
+    <div class="header-actions">
+      <a class="icon-btn social-head" href="https://www.youtube.com/@MaxEnVille" target="_blank" rel="noopener" aria-label="Chaîne YouTube Max en Ville"><svg><use href="#i-youtube"/></svg></a>
+      <a class="icon-btn social-head" href="https://www.instagram.com/maxenville/" target="_blank" rel="noopener" aria-label="Instagram Max en Ville"><svg><use href="#i-instagram"/></svg></a>
+      <button class="icon-btn" id="open-favorites" aria-label="Favoris"><svg><use href="#i-heart"/></svg><span class="counter" id="fav-count" hidden>0</span></button>
+      <button class="icon-btn bag-btn" id="open-cart" aria-label="Ouvrir le panier"><svg><use href="#i-bag"/></svg><span class="counter" id="cart-count" hidden>0</span></button>
+    </div>
+  </div>
+  <div class="page-progress" aria-hidden="true"><div id="reading-progress"></div></div>
+</header>
+<main id="accueil">
+<section class="hero shell hero-full" aria-labelledby="hero-title">
+  <div class="brand-banner">
+    <img id="official-banner" src="assets/channel-banner.jpg" alt="Bannière officielle Max en Ville : Max, burger, enseigne rétro et Côte d’Azur" fetchpriority="high">
+  </div>
+  <div class="hero-intro">
+    <div><h1 id="hero-title">Les bonnes adresses de Max.</h1><p>Regarde. Explore. Régale-toi. <span>Nice, Côte d’Azur et ailleurs.</span></p></div>
+    <div class="hero-intro-actions">
+      <a class="btn primary" href="#explorer"><svg><use href="#i-map"/></svg> Explorer les adresses</a>
+      <a class="btn secondary" href="#videos"><svg><use href="#i-play"/></svg> Voir les Shorts</a>
+    </div>
+  </div>
+  <div class="hero-search">
+    <form id="hero-search-form"><svg><use href="#i-search"/></svg><label class="sr-only" for="hero-search">Rechercher</label><input id="hero-search" placeholder="Un resto, une cuisine, une ville…" autocomplete="off"><button type="submit" class="search-submit">Rechercher</button></form>
+    <button class="near-button" id="hero-near"><svg><use href="#i-crosshair"/></svg> <span>Autour de moi</span></button>
+  </div>
+</section>
+<section class="shell section explore-section" id="explorer">
+  <div class="section-head"><div><p class="overline"><svg><use href="#i-pin"/></svg> À LA BONNE ADRESSE</p><h2>Explore la ville<span class="red">.</span></h2><p>25 découvertes gourmandes, avec les Shorts et les itinéraires associés.</p></div><button class="btn outline" id="expand-map"><svg><use href="#i-expand"/></svg> Agrandir la carte</button></div>
+  <div class="explorer" id="explorer-panel">
+    <aside class="map-sidebar">
+      <div class="sidebar-head"><label for="spot-search" class="sr-only">Rechercher un spot</label><div class="mini-search"><svg><use href="#i-search"/></svg><input id="spot-search" placeholder="Nom, cuisine, quartier…" autocomplete="off"><button class="mini-clear" id="clear-spot-search" aria-label="Effacer la recherche" hidden><svg><use href="#i-close"/></svg></button></div>
+      <div class="filter-row"><button class="pill active" id="spot-all">Tous</button><button class="pill" id="spot-favorites"><svg><use href="#i-heart"/></svg> Favoris</button><select id="cuisine" aria-label="Filtrer par cuisine"><option value="">Cuisine</option></select></div>
+      <div class="extra-filters"><select id="city-filter" aria-label="Filtrer par ville"><option value="">Toutes les villes</option></select><select id="radius-filter" aria-label="Rayon de proximité" hidden><option value="">Toutes distances</option><option value="1">1 km</option><option value="3">3 km</option><option value="5">5 km</option><option value="10">10 km</option></select></div><div class="result-line"><strong id="spot-count">0 spot</strong><span id="catalog-label">Adresses de Max</span></div></div>
+      <div id="spot-results" class="spot-results"></div>
+      <button class="text-btn add-spot" id="open-spot-editor"><svg><use href="#i-plus"/></svg> Ajouter une adresse vérifiée</button>
+    </aside>
+    <div class="map-wrap" id="map-wrap">
+      <div id="map" aria-label="Carte interactive des spots"></div>
+      <div id="map-fallback" class="map-fallback" hidden><svg><use href="#i-map"/></svg><p>La carte est momentanément indisponible.</p><a href="https://www.openstreetmap.org/#map=12/43.68/7.20" target="_blank" rel="noopener" class="btn primary">Ouvrir OpenStreetMap</a></div>
+      <button class="map-control map-close" id="close-expanded-map" aria-label="Fermer la carte agrandie"><svg><use href="#i-close"/></svg> Fermer</button><div class="map-top">
+        <button class="map-control route-map-control" id="route-map" type="button" aria-label="Calculer un itinéraire"><svg aria-hidden="true"><use href="#i-route"/></svg><span>Itinéraire</span></button>
+        <div class="map-mode-switch" role="group" aria-label="Fond de carte">
+          <button class="map-control map-mode" id="map-integrated" type="button" aria-pressed="true" aria-label="Plan intégré sans connexion" title="Afficher le plan intégré sans connexion"><span>Plan intégré</span></button>
+          <button class="map-control map-mode" id="map-mode" type="button" aria-pressed="false" aria-label="Carte détaillée en ligne" title="Afficher le fond de carte en ligne"><span>Carte détaillée</span></button>
+        </div>
+        <button class="map-control location-control" id="map-near"><svg><use href="#i-crosshair"/></svg> <span>Ma position</span></button><button class="map-control" id="fit-map" aria-label="Recentrer la carte"><svg><use href="#i-expand"/></svg></button>
+      </div>
+  <div class="route-summary" id="route-summary" hidden>
+    <div class="route-summary-icon"><svg aria-hidden="true"><use href="#i-route"/></svg></div>
+    <div class="route-summary-content"><strong id="route-summary-title"></strong><p id="route-summary-metrics" role="status"></p></div>
+    <div class="route-summary-actions"><a class="btn outline" id="route-summary-google" target="_blank" rel="noopener">Google Maps</a><button type="button" class="text-btn" id="clear-route">Effacer</button></div>
+  </div>
+      <div class="map-bottom"><span id="map-status" role="status">Côte d’Azur · Carte à explorer</span><button class="map-control" id="map-list-toggle"><svg><use href="#i-list"/></svg> Liste</button></div>
+    </div>
+  </div>
+  <p class="section-note"><svg><use href="#i-check"/></svg> Les 25 adresses sont recensées. Les enseignes situées dans un même centre commercial partagent un repère ; l’emplacement intérieur n’est pas précisé.</p>
+  <div class="location-info" id="location-info" hidden><span class="location-info-icon"><svg aria-hidden="true"><use href="#i-crosshair"/></svg></span><p id="location-message" role="status"></p><button id="clear-position" type="button" class="text-btn">Effacer ma position</button></div>
+  <p class="map-note" id="map-layer-status" role="status">Plan intégré · Routes principales autour de Nice et Lyon, vue générale de la France. Carte détaillée disponible en ligne.</p>
+</section>
+<section class="section videos-section" id="videos"><div class="shell">
+  <div class="section-head"><div><p class="overline"><svg><use href="#i-youtube"/></svg> LES VIDÉOS DE MAX</p><h2>À voir, à goûter<span class="red">.</span></h2><p>Retrouve les 25 Shorts de Max, du plus récent au plus ancien.</p></div><a class="btn outline" id="youtube-link" href="https://youtube.com/shorts/SrGw0sjzKxc?is=UBupB830Q4WVmVrM" target="_blank" rel="noopener"><svg><use href="#i-youtube"/></svg> Sur YouTube</a></div>
+  <div class="videos-toolbar"><div class="video-filters" role="group" aria-label="Filtrer les vidéos"><button class="pill active" data-video-filter="all">Tous les contenus</button><button class="pill" data-video-filter="youtube"><svg><use href="#i-youtube"/></svg> Shorts</button><button class="pill" data-video-filter="instagram"><svg><use href="#i-instagram"/></svg> Reels</button><button class="pill" data-video-filter="fav"><svg><use href="#i-heart"/></svg> Favoris</button></div><div class="video-search mini-search"><svg><use href="#i-search"/></svg><label class="sr-only" for="video-search">Rechercher une vidéo</label><input id="video-search" placeholder="Rechercher une vidéo"></div></div>
+  <div class="video-rail-head" id="video-carousel-controls" hidden>
+    <div class="video-rail-position"><span id="video-rail-label">1–4 / 8</span><div class="video-rail-track" aria-hidden="true"><span id="video-rail-progress"></span></div></div>
+    <div class="video-rail-arrows"><button type="button" class="rail-arrow" id="video-prev" aria-label="Vidéos précédentes" disabled><svg><use href="#i-chevron-left"/></svg></button><button type="button" class="rail-arrow" id="video-next" aria-label="Vidéos suivantes"><svg><use href="#i-chevron-right"/></svg></button></div>
+  </div>
+  <div id="video-grid" class="video-grid is-carousel" tabindex="0" aria-label="Vidéos de Max"></div>
+  <div class="video-more"><button class="btn outline" id="video-more">Voir les 25 Shorts</button></div>
+</div></section>
+<section class="section shell" id="communaute"><div class="community">
+  <div class="community-intro"><p class="overline"><svg><use href="#i-instagram"/></svg> LA COMMUNAUTÉ</p><h2>On se retrouve<br>en ville<span class="red">.</span></h2><p>Des vidéos gourmandes, des découvertes et des idées pour ta prochaine sortie.</p></div>
+  <div class="social-card yt-social"><svg class="social-large"><use href="#i-youtube"/></svg><h3>YouTube</h3><p>Regarde les Shorts de Max.</p><a id="social-youtube" class="btn social-action" href="#videos">Découvrir les vidéos</a></div>
+  <div class="social-card ig-social"><svg class="social-large"><use href="#i-instagram"/></svg><h3>Instagram</h3><p id="instagram-state">Retrouve les contenus et l’actualité de Max.</p><a id="social-instagram" class="btn social-action" href="https://www.instagram.com/maxenville/" target="_blank" rel="noopener">Suivre Max</a></div>
+</div></section>
+<section class="section shop-section" id="boutique"><div class="shell shop-grid">
+  <div class="shop-photo">
+    <div class="shop-visual supplied-shot" id="shop-visual">
+      <div class="shirt-placeholder" id="shirt-placeholder" hidden><svg viewBox="0 0 24 24"><use href="#i-shirt"/></svg><span>Visuel indisponible</span></div>
+      <div class="gallery-crop" id="shop-crop"><img id="product-image" src="assets/tshirt-max-en-ville.webp" alt="Collection Max en Ville : T-shirt noir porté de face et de dos, détails du logo sur la poitrine, la manche et le col."></div>
+    </div>
+    <div class="product-views" role="group" aria-label="Vues du T-shirt"><button type="button" class="view-tab" data-product-view="all" aria-pressed="true">Ensemble</button><button type="button" class="view-tab" data-product-view="front" aria-pressed="false">Face</button><button type="button" class="view-tab" data-product-view="back" aria-pressed="false">Dos</button><button type="button" class="view-tab" data-product-view="chest" aria-pressed="false">Poitrine</button><button type="button" class="view-tab" data-product-view="sleeve" aria-pressed="false">Manche</button><button type="button" class="view-tab" data-product-view="neck" aria-pressed="false">Col</button></div>
+    <button class="btn outline product-zoom" id="open-product-preview" type="button"><svg><use href="#i-expand"/></svg> Agrandir le visuel</button>
+  </div>
+  <div class="shop-info"><p class="overline"><svg><use href="#i-bag"/></svg> LA BOUTIQUE</p><h2>Le T-shirt<br>Max en Ville<span class="red">.</span></h2><p>Le noir signature de Max en Ville. Découvre la collection de face, de dos et en détail. Prix et conditions de vente à confirmer.</p>
+    <div class="price">Prix à confirmer</div><fieldset><legend>Sélectionne ta taille</legend><div class="sizes" id="sizes"><button type="button" class="size-button" data-size="S">S</button><button type="button" class="size-button" data-size="M">M</button><button type="button" class="size-button" data-size="L">L</button><button type="button" class="size-button" data-size="XL">XL</button></div></fieldset><button id="add-cart" class="btn primary wide" disabled><svg><use href="#i-bag"/></svg> Ajouter au panier</button><p class="small-note">Panier de démonstration · Aucun paiement ni commande réelle</p>
+  </div>
+</div></section>
+</main>
+<footer><div class="shell footer-inner"><a class="brand" href="#accueil"><img class="brand-avatar" src="assets/channel-avatar.jpg" alt=""><span class="brand-word">MAX EN VILLE<span>FOOD SPOTS</span></span></a><p>Regarde. Explore. Régale-toi. · Version 6.2</p><div class="footer-links"><a href="#explorer">Carte</a><a href="#videos">Vidéos</a><button id="open-settings"><svg><use href="#i-settings"/></svg> Configuration</button><button id="motion-toggle" type="button" aria-pressed="false">Animations : auto</button><button id="open-privacy">Confidentialité</button></div></div></footer>
+<nav class="mobile-nav" aria-label="Navigation mobile"><a class="active" href="#accueil"><svg><use href="#i-home"/></svg>Accueil</a><a href="#explorer"><svg><use href="#i-map"/></svg>Carte</a><a href="#videos"><svg><use href="#i-play"/></svg>Vidéos</a><button id="mobile-favorites"><svg><use href="#i-heart"/></svg>Favoris</button><a href="#boutique"><svg><use href="#i-bag"/></svg>Boutique</a></nav>
+<dialog id="route-dialog" class="dialog route-dialog" aria-labelledby="route-dialog-title"><div class="dialog-head"><h2 id="route-dialog-title">Calculer un itinéraire</h2><button class="icon-btn close-dialog" aria-label="Fermer"><svg><use href="#i-close"/></svg></button></div>
+  <div class="dialog-body route-form">
+    <div class="route-point-field"><span class="route-departure-dot"></span><div><strong>Départ</strong><p id="route-origin">Position non renseignée</p></div><button id="route-locate" class="btn outline" type="button"><svg aria-hidden="true"><use href="#i-crosshair"/></svg> Ma position</button></div>
+    <label for="route-destination">Destination</label><select id="route-destination"></select>
+    <label for="route-travel">Mode de déplacement</label><select id="route-travel"><option value="car">En voiture</option><option value="pedestrian">À pied</option></select>
+    <p class="route-privacy">Le calcul sur la carte utilise le réseau routier de l’IGN en France. Tes coordonnées de départ et d’arrivée sont transmises à ce service uniquement lorsque tu lances le calcul. La durée est une estimation, hors trafic en temps réel.</p>
+    <button class="btn primary wide" id="route-calculate" type="button" disabled><svg aria-hidden="true"><use href="#i-route"/></svg> Afficher le trajet</button>
+    <a class="btn outline wide" id="route-google" href="https://www.google.com/maps" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-external"/></svg> Ouvrir dans Google Maps</a>
+    <p class="form-note" id="route-state" role="status"></p>
+  </div>
+</dialog>
+<dialog id="product-dialog" class="dialog product-dialog"><div class="dialog-head"><h2>Le T-shirt Max en Ville</h2><button class="icon-btn close-dialog" aria-label="Fermer"><svg><use href="#i-close"/></svg></button></div><div class="product-preview-frame supplied-shot" id="product-preview-frame"><div class="gallery-crop" id="preview-crop"><img src="assets/tshirt-max-en-ville.webp" id="product-preview-image" alt="Présentation de la collection Max en Ville, face, dos et détails du logo."></div></div><div class="product-dialog-controls"><div class="product-views" role="group" aria-label="Vues du T-shirt"><button type="button" class="view-tab" data-product-view="all" aria-pressed="true">Ensemble</button><button type="button" class="view-tab" data-product-view="front" aria-pressed="false">Face</button><button type="button" class="view-tab" data-product-view="back" aria-pressed="false">Dos</button><button type="button" class="view-tab" data-product-view="chest" aria-pressed="false">Poitrine</button><button type="button" class="view-tab" data-product-view="sleeve" aria-pressed="false">Manche</button><button type="button" class="view-tab" data-product-view="neck" aria-pressed="false">Col</button></div></div></dialog>
+<dialog id="video-dialog" class="dialog video-dialog"><div class="dialog-head"><h2 id="player-title">Vidéo de Max</h2><button class="icon-btn close-dialog" aria-label="Fermer"><svg><use href="#i-close"/></svg></button></div><div id="player-body" class="player-body"></div><div class="dialog-actions" id="player-actions"></div><p id="player-help" class="player-help">Si la lecture ne démarre pas, ouvre directement la vidéo sur YouTube.</p></dialog>
+<dialog id="side-dialog" class="dialog side-dialog"><div class="dialog-head"><h2 id="side-title"></h2><button class="icon-btn close-dialog" aria-label="Fermer"><svg><use href="#i-close"/></svg></button></div><div class="dialog-body" id="side-body"></div></dialog>
+<div id="toast" class="toast" role="status" hidden></div>
+</body></html>
